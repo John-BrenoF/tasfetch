@@ -1,3 +1,4 @@
+# Maintainer: John-BrenoF <johnbrenosfcodex@gmail.com>
 pkgname=tasfetch
 pkgver=1.0.0
 pkgrel=1
