@@ -1,0 +1,9 @@
+pkgbase = tasfetch
+	pkgdesc = System fetch inspirado no Neofetch, escrito em Python modular
+	pkgver = 1.0.0
+	pkgrel = 1
+	arch = any
+	license = MIT
+	depends = python3
+
+pkgname = tasfetch

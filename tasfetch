@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+import sys
+import os
+import argparse
+
+SCRIPT_DIR = os.path.dirname(os.path.realpath(__file__))
+sys.path.insert(0, SCRIPT_DIR)
+
+from modules import os_info, hardware, display
+
+
+def _default_ascii() -> str:
+    candidates = [
+        os.path.join(SCRIPT_DIR, "ascii", "default.txt"),
+        "/usr/share/tasfetch/ascii/default.txt",
+        "/usr/local/share/tasfetch/ascii/default.txt",
+    ]
+    for path in candidates:
+        if os.path.isfile(path):
+            return path
+    return candidates[0]
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        prog="tasfech",
+        description="System fetch tool — exibe informações do sistema com arte ASCII.",
+    )
+    parser.add_argument(
+        "--ascii",
+        metavar="ARQUIVO",
+        default=_default_ascii(),
+        help="Caminho para o arquivo de arte ASCII (.txt).",
+    )
+    parser.add_argument(
+        "--no-color",
+        action="store_true",
+        help="Desativa cores ANSI na saída.",
+    )
+    parser.add_argument(
+        "--no-greeting",
+        action="store_true",
+        help="Suprime a mensagem de saudação por horário.",
+    )
+    return parser.parse_args()
+
+
+def collect_info() -> tuple[tuple[str, str, str], str, dict[str, str]]:
+    greeting = os_info.get_greeting()
+    username_host = os_info.get_user_host()
+
+    info: dict[str, str] = {
+        "Dispositivo": os_info.get_device(),
+        "OS": os_info.get_os(),
+        "Kernel": os_info.get_kernel(),
+        "Uptime": os_info.get_uptime(),
+        "DE/WM": os_info.get_de_wm(),
+        "Tema": os_info.get_theme(),
+        "Terminal": os_info.get_terminal(),
+        "Shell": os_info.get_shell(),
+        "Pacotes": os_info.get_packages(),
+        "": "",
+        "CPU": hardware.get_cpu(),
+        "GPU": hardware.get_gpu(),
+        "Memória": hardware.get_memory(),
+        "Disco (/)": hardware.get_disk("/"),
+        "Resolução": hardware.get_resolution(),
+    }
+
+    return greeting, username_host, info
+
+
+def main() -> None:
+    args = parse_args()
+
+    if args.no_color:
+        display.USE_COLOR = False
+
+    ascii_lines = display.load_ascii(args.ascii)
+
+    greeting, username_host, info = collect_info()
+
+    if args.no_greeting:
+        greeting = None
+
+    info_lines = display.build_info_lines(info, username_host, greeting)
+
+    print()
+    display.render(ascii_lines, info_lines)
+
+
+if __name__ == "__main__":
+    main()
